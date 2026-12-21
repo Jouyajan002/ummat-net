@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>امت نت</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#f2f4f3;margin:0 auto;max-width:520px;padding:12px}
+article{background:#fff;border-radius:14px;padding:12px;margin-bottom:16px}
+img{width:100%;border-radius:10px}
+p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+button{font:inherit;padding:10px 14px;margin:4px;border:0;border-radius:8px;background:#0b6e4f;color:#fff}
+.done{opacity:.45}
+</style>
+</head>
+<body>
+<h1>امت نت</h1>
+<div id="list">در حال بارگذاری…</div>
+<script>
+const list = document.getElementById("list");
+fetch("data.json?" + Date.now()).then(r => r.json()).then(items => {
+  list.textContent = items.length ? "" : "هنوز اعلانی نیست.";
+  items.slice(0, 40).forEach(item => {
+    const card = document.createElement("article");
+    const img = new Image(); img.src = "img/" + item.id + ".png"; img.loading = "lazy";
+    const text = document.createElement("p"); text.textContent = item.text;
+    if (localStorage.getItem(item.id)) card.className = "done";
+    const mark = () => { localStorage.setItem(item.id, "1"); card.className = "done"; };
+    const button = (label, fn) => {
+      const b = document.createElement("button"); b.textContent = label; b.onclick = fn; card.append(b);
+    };
+    let file;
+    fetch(img.src).then(r => r.blob()).then(b => file = new File([b], item.id + ".png", {type: "image/png"}));
+    card.append(img);
+    button("نشر در واتساپ", async () => {
+      navigator.clipboard.writeText(item.text).catch(() => {});
+      if (file && navigator.canShare && navigator.canShare({files: [file]})) {
+        try { await navigator.share({files: [file], text: item.text}); mark(); } catch (e) {}
+      } else { window.open("https://wa.me/?text=" + encodeURIComponent(item.text)); mark(); }
+    });
+    button("کاپی متن", () => navigator.clipboard.writeText(item.text));
+    button("دانلود تصویر", () => {
+      const a = document.createElement("a"); a.href = img.src; a.download = item.id + ".png"; a.click();
+    });
+    card.append(text);
+    list.append(card);
+  });
+}).catch(() => list.textContent = "خطا در بارگذاری. صفحه را تازه کنید.");
+</script>
+</body>
+</html>
