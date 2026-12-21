@@ -1,0 +1,5 @@
+[
+ {"name":"ReliefWeb","type":"JOB","url":"https://reliefweb.int/jobs/rss.xml?advanced-search=%28C13%29"},
+ {"name":"Opportunity Desk","type":"SCH","url":"https://opportunitydesk.org/feed/"},
+ {"name":"Scholars4Dev","type":"SCH","url":"https://www.scholars4dev.com/feed/"}
+]
